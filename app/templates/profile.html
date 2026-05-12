@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <link rel="icon" type="image/png" href="/static/images/favicon.png?v=2">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль | Profile</title>
+    <style>
+        :root {
+            --bg-color: #050a14;
+            --glass-bg: rgba(0, 0, 0, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-color: #007aff; 
+            --text-color: #ffffff;
+            --secondary-text: rgba(255, 255, 255, 0.6);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-image: linear-gradient(rgba(5, 10, 20, 0.5), rgba(5, 10, 20, 0.5)), 
+                              url("/static/images/background.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Верхняя шторка (Navbar) */
+        .navbar {
+            width: 100%;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        .nav-links a.active {
+            opacity: 1;
+            font-weight: 600;
+        }
+
+        /* Контент профиля */
+        .profile-container {
+            margin-top: 120px; /* Отступ от навигации */
+            width: 90%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Левая карточка пользователя */
+        .profile-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            height: fit-content;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-color), #5856d6);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-card h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .profile-card p {
+            color: var(--secondary-text);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* --- КОНТЕЙНЕР --- */
+        .fear-greed-container {
+            background: #141416; /* Цвет твоей карточки со скрина */
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-header h3 {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* --- КОРОБКА СПИДОМЕТРА --- */
+        .gauge-wrapper {
+            position: relative;
+            width: 260px;
+            height: 130px; /* Ровно половина ширины, чтобы обрезать низ */
+            margin: 0 auto 20px;
+            overflow: hidden; /* Прячет все, что вылазит за нижнюю границу */
+        }
+
+        /* --- САМА ДУГА (ГРАДИЕНТ) --- */
+        .gauge-half-circle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 260px; /* Полный круг, но контейнер обрежет половину */
+            border-radius: 50%;
+            
+            /* Правильный градиент: Красный -> Желтый -> Зеленый */
+            background: conic-gradient(
+                from 270deg, 
+                #ff3b30 0%, 
+                #ff9500 12%, 
+                #ffcc00 25%, 
+                #34c759 38%, 
+                #00c700 50%, 
+                transparent 50%
+            );
+            
+            /* Делаем "дырку" внутри круга, чтобы осталась только дуга */
+            mask: radial-gradient(transparent 55%, black 56%);
+            -webkit-mask: radial-gradient(transparent 55%, black 56%);
+        }
+
+        /* --- СТРЕЛКА --- */
+        .gauge-needle {
+            position: absolute;
+            bottom: 0; /* Прижата к низу */
+            left: 128px; /* Ровно по центру (260/2 - 2px ширины) */
+            width: 4px;
+            height: 95px;
+            background: #ffffff;
+            border-radius: 4px;
+            transform-origin: bottom center; /* Крутится вокруг своей нижней точки */
+            transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* --- СЕТКА ДАШБОРДА --- */
+        .dashboard-layout {
+            display: grid;
+            /* Левая колонка - 320px, правая - 1fr (всё оставшееся место) */
+            grid-template-columns: 320px 1fr; 
+            gap: 30px; /* Расстояние между левой и правой частью */
+            align-items: start; /* Чтобы блоки не растягивались по высоте */
+            max-width: 1200px;
+            margin-top: 40px;
+            width: 100%;
+        }
+
+        /* Настройки для левой колонки (чтобы блоки внутри шли друг под другом с отступом) */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px; /* Отступ между аватаркой и спидометром */
+        }
+
+        /* Настройки для правой колонки */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%; /* Чтобы график занял всю ширину правой части */
+        }
+
+        /* --- АДАПТИВНОСТЬ (Для телефонов и планшетов) --- */
+        @media (max-width: 992px) {
+            .dashboard-layout {
+                /* На маленьких экранах ломаем сетку и ставим всё друг под друга */
+                grid-template-columns: 1fr; 
+            }
+        }
+        /* --- ТОЧКА В ЦЕНТРЕ --- */
+        .gauge-center {
+            position: absolute;
+            bottom: -10px;
+            left: 120px;
+            width: 20px;
+            height: 20px;
+            background: #141416;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            z-index: 11;
+        }
+
+        /* --- НАДПИСИ FEAR / GREED НА ДУГЕ --- */
+        .gauge-labels {
+            position: absolute;
+            top: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-sizing: border-box;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            z-index: 5;
+        }
+        
+        /* --- ЦИФРЫ И СТАТУС ВНИЗУ --- */
+        .gauge-data {
+            text-align: center;
+        }
+
+        .gauge-value {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .gauge-status {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Цвета плашек статуса */
+        .extreme-fear { background: rgba(255, 59, 48, 0.15); color: #ff3b30; }
+        .fear { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
+        .neutral { background: rgba(255, 204, 0, 0.15); color: #ffcc00; }
+        .greed { background: rgba(52, 199, 89, 0.15); color: #34c759; }
+        .extreme-greed { background: rgba(0, 199, 0, 0.15); color: #00c700; }
+        .btn-edit {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn-edit:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .chart-container {
+            background: #141416;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-links">
+            <a href="/about">О авторе и проекте</a>
+            <a href="/analytics">Аналитика</a>
+            <a href="/profile" class="active">Профиль</a>
+            <a href="/">Вход</a>
+            <a href="/support">Поддержка</a>
+            <a href="/admin">Админка</a>
+            <a href="/news">BBC News</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout" style="margin-top: 80px;">
+        
+        <div class="left-column">
+            
+            <aside class="profile-card">
+                <div class="avatar">{{ user.username[0] if user else 'U' }}</div>
+                <h2>{{ user.username if user else 'Гость' }}</h2>
+                <p>Статус: {{ user.role if user and user.role else 'user' }}</p>
+            </aside>
+
+            <div class="fear-greed-container">
+                <div class="card-header">
+                    <h3>Market Sentiment</h3>
+                </div>
+
+                <div class="gauge-wrapper">
+                    <div class="gauge-half-circle"></div>
+                    
+                    <div class="gauge-labels">
+                        <span>Страх</span>
+                        <span>Нейтрально</span>
+                        <span>Жадность</span>
+                    </div>
+                    
+                    <div class="gauge-needle" style="transform: rotate({{ (index_data.value | int) * 1.8 - 90 }}deg);"></div>
+                    <div class="gauge-center"></div>
+                </div>
+
+                <div class="gauge-data">
+                    <div class="gauge-value">{{ index_data.value }}</div>
+                    <div class="gauge-status {{ index_data.status | lower | replace(' ', '-') }}">
+                        {{ index_data.status }}
+                    </div>
+                </div>
+
+                <div class="index-explainer">
+                    <div class="explainer-item">
+                        <strong>0-45 (Страх):</strong> Паника на рынке. Исторически - хорошая точка входа.
+                    </div>
+                    <div class="explainer-item">
+                        <strong>55-100 (Жадность):</strong> Эйфория. Цены завышены, будь осторожен.
+                    </div>
+                </div>
+            </div> </div> <div class="right-column">
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div>
+                        <h3 style="margin: 0; font-size: 18px; color: white;">Market Overview</h3>
+                        <p style="margin: 5px 0 0 0; font-size: 12px; color: rgba(255,255,255,0.5);">Bitcoin (BTC) - 7 Days</p>
+                    </div>
+                    <div style="background: rgba(52, 199, 89, 0.15); color: #34c759; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 12px;">
+                        +5.4%
+                    </div>
+                </div>
+                
+                <div id="cmcChart"></div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="margin-bottom: 10px;">Последние действия. Информация взята с официального сайта CoinMarketCap.</h3>
+                <p style="color: rgba(0, 0, 0, 0.749); font-size: 14px; margin: 0;">
+                    
+                </p>
+            </div>
+
+        </div> </div> </body>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var options = {
+            // Две линии данных: Цена (с заливкой) и Объем (столбики)
+            series: [{
+                name: 'Price (USD)',
+                type: 'area',
+                data: [61200, 62500, 62100, 64000, 63800, 65000, 66500] // Цены
+            }, {
+                name: 'Volume',
+                type: 'column',
+                data: [12000, 15000, 8000, 22000, 14000, 25000, 20000] // Объемы
+            }],
+            chart: {
+                height: 300,
+                type: 'line',
+                fontFamily: 'inherit',
+                toolbar: { show: false }, // Убираем лишние кнопки меню
+                background: 'transparent'
+            },
+            stroke: {
+                width: [3, 0], // Линия цены 3px, у столбиков обводки нет
+                curve: 'smooth' // Плавная линия
+            },
+            fill: {
+                type: ['gradient', 'solid'],
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.4,
+                    opacityTo: 0.0,
+                    stops: [0, 100]
+                }
+            },
+            colors: ['#007aff', '#34c759'], // Синий для цены, зеленый для объема
+            dataLabels: { enabled: false },
+            xaxis: {
+                categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+                labels: { style: { colors: 'rgba(255,255,255,0.4)' } }
+            },
+            yaxis: [
+                { 
+                    title: { text: 'Price', style: { color: 'rgba(255,255,255,0.4)' } },
+                    labels: { style: { colors: 'rgba(255,255,255,0.4)' }, formatter: (val) => "$" + val.toLocaleString() }
+                },
+                { 
+                    opposite: true, // Шкала объема справа
+                    title: { text: 'Volume', style: { color: 'rgba(255,255,255,0.4)' } },
+                    labels: { style: { colors: 'rgba(255,255,255,0.4)' }, formatter: (val) => val / 1000 + "k" }
+                }
+            ],
+            theme: { mode: 'dark' },
+            grid: {
+                borderColor: 'rgba(255,255,255,0.05)',
+                strokeDashArray: 4
+            },
+            legend: { show: false }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#cmcChart"), options);
+        chart.render();
+    });
+</script>
+</html>

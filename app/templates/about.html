@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <link rel="icon" type="image/png" href="/static/images/favicon.png?v=2">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обо мне | Dark Glass Portfolio</title>
+    <style>
+        :root {
+            --bg-color: #050a14;
+            --glass-bg: rgba(0, 0, 0, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-color: #007aff; 
+            --text-color: #ffffff;
+            --secondary-text: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-image: linear-gradient(rgba(5, 10, 20, 0.6), rgba(5, 10, 20, 0.6)), 
+                              url("/static/images/backgroundme.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-y: auto; /* Разрешаем прокрутку */
+        }
+
+        /* Навигация */
+        .navbar {
+            width: 100%;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 14px;
+            margin: 0 20px;
+            opacity: 0.6;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active { opacity: 1; }
+
+        /* Основной контейнер */
+        .content-wrapper {
+            max-width: 800px;
+            margin: 120px auto 60px;
+            padding: 0 20px;
+        }
+
+        /* Секции */
+        section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 40px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-size: 48px; letter-spacing: -2px; margin-bottom: 20px; }
+        h2 { font-size: 28px; margin-bottom: 20px; color: var(--accent-color); }
+        p { margin-bottom: 20px; font-size: 18px; color: var(--secondary-text); }
+
+        .highlight { color: #ffffff; font-weight: 500; }
+
+        /* Специфические блоки */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .stat-card div:first-child {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stat-card div:last-child {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        /* Декор */
+        .accent-line {
+            width: 60px;
+            height: 4px;
+            background: var(--accent-color);
+            border-radius: 2px;
+            margin-bottom: 30px;
+        }
+        .project-info-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .project-info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 122, 255, 0.2);
+            border-color: rgba(0, 122, 255, 0.3);
+        }
+
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-icon {
+            font-size: 24px;
+            background: rgba(0, 122, 255, 0.1);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .project-info-card h3 {
+            margin: 0;
+            font-size: 20px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .info-text {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .highlight {
+            display: block;
+            margin-top: 10px;
+            color: #007aff;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-links">
+            <a href="/about">О авторе и проекте</a>
+            <a href="/analytics">Аналитика</a>
+            <a href="/profile" class="active">Профиль</a>
+            <a href="/">Вход</a>
+            <a href="/support">Поддержка</a>
+            <a href="/admin">Админка</a>
+            <a href="/news">BBC News</a>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="project-info-card">
+            <div class="info-header">
+                <div class="info-icon">🛡️</div>
+                <h3>О проекте</h3>
+            </div>
+            <p class="info-text">
+                Это персональный инструмент для <strong>удобного анализа и сбора криптовалют</strong>. 
+                Система полностью интегрирована с вашим профилем: все данные защищены. Для каждого входа действует сессия 15 минут. пароли строго захэшированы.
+                <span class="highlight">Ваш портфель — это только ваше пространство.</span>
+            </p>
+        </div>
+        
+        <section>
+            <div class="accent-line"></div>
+            <h1>Я Александр создаю<br> веб сервисы.</h1>
+            <p>Я Backend-разработчик с опытом более одного года.
+                Python — это не только про простоту, но и про огромную мощь.</p>
+        </section>
+
+        <section style="animation-delay: 0.2s;">
+            <h2>Мой стек и путь</h2>
+            <p>За последний год я прошел путь от простых скриптов до проектирования API на <span class="highlight">FastAPI</span> Моя работа — это всё, что происходит «под капотом»: база данных, серверная логика, безопасность и интеграции, но и обложкой тоже люблю заниматься.</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div>Да да</div>
+                    <div>программирование?</div>
+                </div>
+                <div class="stat-card">
+                    <div>1+</div>
+                    <div>Год в IT</div>
+                </div>
+                <div class="stat-card">
+                    <div>Много</div>
+                    <div>Кода написано</div>
+                </div>
+            </div>
+        </section>
+
+        <section style="animation-delay: 0.4s;">
+            <h2>Проект</h2>
+            <p>Этот проект был интересен мне самому. Интересный опыт парсинга, работы с API, защитой проекта и защитой данных пользователей, работа над чем то своим.</p>
+            
+            <p>
+                Надеюсь вам понравиться так называемый крипросервис для того что бы оставаться в центре событий.
+            </p>
+        </section>
+
+        <section style="animation-delay: 0.6s; margin-bottom: 100px;">
+            <h2>Что дальше?</h2>
+            <p>Я не планирую останавливаться. В планах — углубление в микросервисную архитектуру и изучение Go для еще более быстрых решений. Если тебе нужен надежный бэкенд, который не упадет при первом же шорохе — ты знаешь, к кому обратиться.</p>
+            <p style="text-align: center; margin-top: 40px;">
+                <a href="https://t.me/pepsi_mm" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">==> Пиши мне в тг <==</a>
+            </p>
+        </section>
+
+    </div>
+
+</body>
+</html>
